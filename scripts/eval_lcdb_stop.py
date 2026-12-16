@@ -24,9 +24,11 @@ model = lcpfn.LCPFN(weights)
 x_all = torch.arange(1, 51, dtype=torch.float32).unsqueeze(1)
 z = np.load(data_path)
 val_all, test_all, cc18 = z["val"], z["test"], z["cc18"]
-K, H, KEEP_FRAC, MIN_USABLE = 20, 50, 0.3, 8
-rows, skipped = {}, []
-for di, d in enumerate(cc18):
+H, KEEP_FRAC, MIN_USABLE = 50, 0.3, 8
+ALL = {}
+for K in (10, 20, 35):
+  rows, skipped = {}, []
+  for di, d in enumerate(cc18):
     ok = np.isfinite(val_all[di]).all(axis=1) & np.isfinite(test_all[di]).all(axis=1)
     idx = np.where(ok)[0]
     if len(idx) < MIN_USABLE:
@@ -52,9 +54,10 @@ for di, d in enumerate(cc18):
                   "newly_lost": bool(lost and full_reg <= 1e-12)}
     rows[str(int(d))] = r
     print(int(d), r, flush=True)
-    json.dump({"rows": rows, "skipped": skipped}, open(out, "w"), indent=1)
-m = len(rows)
-nl = {a: sum(rows[k][a]["newly_lost"] for k in rows) for a in ("L", "B")}
-lo = {a: sum(rows[k][a]["lost"] for k in rows) for a in ("L", "B")}
-print("SUMMARY datasets", m, "skipped", len(skipped), "newly_lost L", nl["L"], f"({100*nl['L']/m:.1f}%)",
-      "B", nl["B"], f"({100*nl['B']/m:.1f}%)", "lost L", lo["L"], "B", lo["B"], flush=True)
+    ALL[K] = {"rows": rows, "skipped": skipped}
+  json.dump(ALL, open(out, "w"), indent=1)
+  m = len(rows)
+  nl = {a: sum(rows[k][a]["newly_lost"] for k in rows) for a in ("L", "B")}
+  lo = {a: sum(rows[k][a]["lost"] for k in rows) for a in ("L", "B")}
+  print("SUMMARY K", K, "datasets", m, "skipped", len(skipped), "newly_lost L", nl["L"], f"({100*nl['L']/m:.1f}%)",
+        "B", nl["B"], f"({100*nl['B']/m:.1f}%)", "lost L", lo["L"], "B", lo["B"], flush=True)
