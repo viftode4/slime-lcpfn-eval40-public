@@ -36,18 +36,19 @@ for K in (10, 20, 35):
     v = val_all[di][idx]; t = test_all[di][idx]
     n = len(idx)
     pred = []
-    for y in v:
+    for y in 1.0 - v:  # LC-PFN is trained on accuracy curves (rising); ER is 1 - accuracy
         yt = torch.tensor(y[:K], dtype=torch.float32).unsqueeze(1)
         pred.append(float(model.predict_mean(x_train=x_all[:K], y_train=yt, x_test=x_all[H - 1:H]).reshape(-1)[0]))
-    pred = np.array(pred)
+    pred = np.array(pred)  # predicted accuracy at anchor 50
+    pred_err = 1.0 - pred  # predicted error rate
     keep_n = max(1, int(KEEP_FRAC * n))
     best_test = t[:, H - 1].min()
     full = int(np.argmin(v[:, H - 1]))
     full_reg = t[full, H - 1] - best_test
     r = {"n_usable": n, "full_regret_pp": float(full_reg * 100),
-         "mae_L_pp": float(np.mean(np.abs(pred - v[:, H - 1])) * 100),
+         "mae_L_pp": float(np.mean(np.abs(pred_err - v[:, H - 1])) * 100),
          "mae_B_pp": float(np.mean(np.abs(v[:, K - 1] - v[:, H - 1])) * 100)}
-    for arm, score in (("L", pred), ("B", v[:, K - 1])):
+    for arm, score in (("L", pred), ("B", 1.0 - v[:, K - 1])):  # score = accuracy; keep the highest
         kept = np.argsort(-score, kind="stable")[:keep_n]
         chosen = int(kept[np.argmin(v[kept, H - 1])])
         reg = t[chosen, H - 1] - best_test
