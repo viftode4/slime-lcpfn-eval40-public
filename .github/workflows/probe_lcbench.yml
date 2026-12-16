@@ -1,0 +1,13 @@
+name: probe-lcbench
+on: {workflow_dispatch: {}}
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: probe
+        run: |
+          curl -s -o p.json -w "%{http_code}\n" https://api.figshare.com/v2/projects/74151
+          head -c 1500 p.json; echo
+          curl -s -o a.json -w "%{http_code}\n" https://api.figshare.com/v2/articles?search=LCBench
+          head -c 1500 a.json; echo
