@@ -23,7 +23,10 @@ class LCPFN(torch.nn.Module):
                 f"{model_name!r} is neither a released LC-PFN model nor an existing file. "
                 f"Released models: {', '.join(lcpfn.list_models())}"
             )
-        self.model = torch.load(weights, weights_only=False)  # SLIME: released checkpoint from its official URL; torch>=2.6 default would refuse it
+        self.model = torch.load(weights, weights_only=False)
+        for _m in self.model.modules():  # SLIME: old pickles lack GELU.approximate (exact gelu, as saved)
+            if type(_m).__name__ == 'GELU' and not hasattr(_m, 'approximate'):
+                _m.approximate = 'none'  # SLIME: released checkpoint from its official URL; torch>=2.6 default would refuse it
         self.model.eval()
 
     def check_input(self, x_train, x_test, y_train, y_test=None):
