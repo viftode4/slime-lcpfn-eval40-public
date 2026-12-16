@@ -27,7 +27,7 @@ jobs:
           PY
           sys_path=$(find lw -name "data_2k_lw.json" | head -1)
           mkdir -p results
-          PYTHONPATH=$PWD python -I scripts/eval_stop35.py weights/pfn_EPOCH1000_EMSIZE512_NLAYERS12_NBUCKETS1000.pt "$sys_path" results/stop35.json
+          PYTHONPATH=$PWD python -I scripts/eval_race35.py weights/pfn_EPOCH1000_EMSIZE512_NLAYERS12_NBUCKETS1000.pt "$sys_path" results/race35.json
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: results, path: results/, if-no-files-found: warn}
