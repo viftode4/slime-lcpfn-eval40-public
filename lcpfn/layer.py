@@ -82,6 +82,7 @@ class TransformerEncoderLayer(nn.Module):
         src: Tensor,
         src_mask: Optional[Tensor] = None,
         src_key_padding_mask: Optional[Tensor] = None,
+        is_causal: bool = False,  # SLIME: accepted for torch>=2.x TransformerEncoder; not used (as before)
     ) -> Tensor:
         r"""Pass the input through the encoder layer.
 
