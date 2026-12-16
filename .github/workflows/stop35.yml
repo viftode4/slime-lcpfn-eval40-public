@@ -1,7 +1,7 @@
-name: lcpfn-stop35
+name: lcdb-stop
 on: {workflow_dispatch: {}}
 jobs:
-  stop35:
+  lcdb-stop:
     runs-on: ubuntu-24.04
     timeout-minutes: 340
     steps:
@@ -12,12 +12,10 @@ jobs:
         run: |
           python -m pip install -q --index-url https://download.pytorch.org/whl/cpu torch
           python -m pip install -q numpy scipy
-      - name: data
-        run: bash scripts/run_stop35.sh
       - name: fetch weights and run
         run: |
           python -I - <<'PY'
-          import gzip, os, shutil, urllib.request, subprocess, sys
+          import gzip, os, shutil, urllib.request
           NAME = "pfn_EPOCH1000_EMSIZE512_NLAYERS12_NBUCKETS1000.pt"
           os.makedirs("weights", exist_ok=True)
           gz = os.path.join("weights", NAME + ".gz")
@@ -25,9 +23,8 @@ jobs:
           with gzip.open(gz, "rb") as fi, open(os.path.join("weights", NAME), "wb") as fo:
               shutil.copyfileobj(fi, fo)
           PY
-          sys_path=$(find lw -name "data_2k_lw.json" | head -1)
           mkdir -p results
-          PYTHONPATH=$PWD python -I scripts/eval_stop35.py weights/pfn_EPOCH1000_EMSIZE512_NLAYERS12_NBUCKETS1000.pt "$sys_path" results/stop35.json
+          PYTHONPATH=$PWD python -I scripts/eval_lcdb_stop.py weights/pfn_EPOCH1000_EMSIZE512_NLAYERS12_NBUCKETS1000.pt data/lcdb_er_cc18_outer0_50anchors.npz results/lcdb_stop.json
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: results, path: results/, if-no-files-found: warn}
