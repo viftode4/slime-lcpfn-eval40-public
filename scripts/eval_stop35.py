@@ -24,8 +24,9 @@ print("config keys", list(cfg0.keys())[:20], flush=True)
 def curve_of(cfg):
     # LCBench 2k lightweight: per-epoch lists live under "log" (16 Dec: the top-level read failed with KeyError).
     for src in (cfg.get("log", {}), cfg):
-        if isinstance(src, dict) and isinstance(src.get("val_accuracy"), list):
-            return src["val_accuracy"]
+        for name in ("Train/val_accuracy", "val_accuracy"):  # LCBench 2k lw logs use the "Train/" prefix (run 49856086280 keys)
+            if isinstance(src, dict) and isinstance(src.get(name), list):
+                return src[name]
     raise KeyError(f"no val_accuracy list; keys {list(cfg.keys())}, log keys {list(cfg.get('log', {}).keys())[:20]}")
 print("log keys", list(cfg0.get("log", {}).keys())[:20], flush=True)
 results = {}
