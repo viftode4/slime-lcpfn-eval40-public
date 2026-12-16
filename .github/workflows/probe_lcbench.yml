@@ -7,7 +7,13 @@ jobs:
     steps:
       - name: probe
         run: |
-          curl -s -o p.json -w "%{http_code}\n" https://api.figshare.com/v2/projects/74151
-          head -c 1500 p.json; echo
-          curl -s -o a.json -w "%{http_code}\n" https://api.figshare.com/v2/articles?search=LCBench
-          head -c 1500 a.json; echo
+          curl -s https://api.figshare.com/v2/projects/74151/articles > arts.json
+          python3 -c "
+import json; a=json.load(open('arts.json'))
+for x in a: print(x['id'], x['title'], x.get('url_public_html'))
+"
+          for id in $(python3 -c "import json;[print(x['id']) for x in json.load(open('arts.json'))]"); do
+            curl -s https://api.figshare.com/v2/articles/$id | python3 -c "
+import json,sys; d=json.load(sys.stdin)
+for f in d['files']: print(d['id'], f['name'], f['size'], f['download_url'])"
+          done
