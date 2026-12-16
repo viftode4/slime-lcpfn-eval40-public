@@ -6,7 +6,7 @@
 #   race_lcpfn: score at 16 = LC-PFN predict_mean from epochs 1..16; score at 33 = LC-PFN predict_mean from epochs 1..33.
 # Metrics per dataset: cost_frac (epochs run / 50n), regret_pp (best true final minus chosen config's true final),
 # miss_top10 (share of the true top-10% configs that were cut before epoch 50).
-# Prereg: race_lcpfn miss_top10 < race_obs on at least half the datasets; race_lcpfn cost_frac equal to race_obs (same schedule).
+# Prereg (18:30 UTC, after race35 v1): the miss_top10 criterion was void (see HANDOVER). Test: for race_lcpfn, the true best is cut at 16 on at least a third of datasets; for race_obs, on fewer.
 # Lane bar: miss_top10 <= 0.03 on at least half. This is LCBench accuracy, not LCDB.
 # usage: eval_race35.py <weights.pt> <data_2k_lw.json> <out.json>   (run with -I; repo root on sys.path)
 import sys, json, time, os
@@ -65,6 +65,7 @@ for ds, cfgs in raw.items():
             "cost_frac": float(cut.sum() / (50 * n)),
             "regret_pp": float((true.max() - true[winner]) * 100),
             "miss_top10": float(len(top10 & stopped) / len(top10)),
+            "best_cut_at": int(cut[int(np.argmax(true))]),   # 16 = lost at stage one, 33 = lost at stage two, 50 = kept
         }
     r["seconds"] = time.time() - t0
     results[ds] = r
