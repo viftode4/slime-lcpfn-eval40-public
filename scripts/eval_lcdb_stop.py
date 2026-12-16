@@ -44,7 +44,9 @@ for K in (10, 20, 35):
     best_test = t[:, H - 1].min()
     full = int(np.argmin(v[:, H - 1]))
     full_reg = t[full, H - 1] - best_test
-    r = {"n_usable": n, "full_regret_pp": float(full_reg * 100)}
+    r = {"n_usable": n, "full_regret_pp": float(full_reg * 100),
+         "mae_L_pp": float(np.mean(np.abs(pred - v[:, H - 1])) * 100),
+         "mae_B_pp": float(np.mean(np.abs(v[:, K - 1] - v[:, H - 1])) * 100)}
     for arm, score in (("L", pred), ("B", v[:, K - 1])):
         kept = np.argsort(-score, kind="stable")[:keep_n]
         chosen = int(kept[np.argmin(v[kept, H - 1])])
@@ -59,5 +61,6 @@ for K in (10, 20, 35):
   m = len(rows)
   nl = {a: sum(rows[k][a]["newly_lost"] for k in rows) for a in ("L", "B")}
   lo = {a: sum(rows[k][a]["lost"] for k in rows) for a in ("L", "B")}
+  print("MAE K", K, "mean mae_L", round(sum(rows[k]["mae_L_pp"] for k in rows)/m,3), "mean mae_B", round(sum(rows[k]["mae_B_pp"] for k in rows)/m,3), "L<B on", sum(rows[k]["mae_L_pp"]<rows[k]["mae_B_pp"] for k in rows), "of", m, flush=True)
   print("SUMMARY K", K, "datasets", m, "skipped", len(skipped), "newly_lost L", nl["L"], f"({100*nl['L']/m:.1f}%)",
         "B", nl["B"], f"({100*nl['B']/m:.1f}%)", "lost L", lo["L"], "B", lo["B"], flush=True)
