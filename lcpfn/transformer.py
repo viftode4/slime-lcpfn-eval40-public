@@ -12,6 +12,7 @@ from lcpfn.utils import SeqBN, bool_mask_to_att_mask
 
 
 class GELU(nn.Module):
+    approximate = "none"  # SLIME: newer torch reads this attribute; F.gelu default is exact
     def forward(self, input: Tensor) -> Tensor:
         return F.gelu(input)
 
