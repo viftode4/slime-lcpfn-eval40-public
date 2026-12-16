@@ -24,7 +24,8 @@ model = lcpfn.LCPFN(weights)
 x_all = torch.arange(1, 51, dtype=torch.float32).unsqueeze(1)
 z = np.load(data_path)
 val_all, test_all, cc18 = z["val"], z["test"], z["cc18"]
-H, KEEP_FRAC, MIN_USABLE = 50, 0.3, 8
+H, MIN_USABLE = 50, 8
+KEEP_FRAC = float(os.environ.get("KEEP_FRAC", "0.3"))  # frontier sweep: keep fraction per run
 ALL = {}
 for K in (10, 20, 35):
   rows, skipped = {}, []
