@@ -7,6 +7,7 @@ import torch.nn.functional as F
 
 
 class GELU(nn.Module):
+    approximate = "none"  # SLIME: newer torch reads this attribute; exact gelu as before
     def forward(self, input: Tensor) -> Tensor:
         return F.gelu(input)
 
