@@ -24,7 +24,9 @@ jobs:
               shutil.copyfileobj(fi, fo)
           PY
           mkdir -p results
-          PYTHONPATH=$PWD python -I scripts/eval_lcdb_stop.py weights/pfn_EPOCH1000_EMSIZE512_NLAYERS12_NBUCKETS1000.pt data/lcdb_er_cc18_outer0_50anchors.npz results/lcdb_stop.json
+          for o in 0 1 2 3 4; do
+            PYTHONPATH=$PWD python -I scripts/eval_lcdb_stop.py weights/pfn_EPOCH1000_EMSIZE512_NLAYERS12_NBUCKETS1000.pt data/lcdb_er_cc18_outer${o}_50anchors.npz results/lcdb_stop_outer${o}.json
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: results, path: results/, if-no-files-found: warn}
