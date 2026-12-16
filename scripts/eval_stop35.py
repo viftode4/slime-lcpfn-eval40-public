@@ -21,12 +21,19 @@ print("datasets", len(raw), flush=True)
 first = next(iter(raw.values()))
 cfg0 = next(iter(first.values()))
 print("config keys", list(cfg0.keys())[:20], flush=True)
+def curve_of(cfg):
+    # LCBench 2k lightweight: per-epoch lists live under "log" (16 Dec: the top-level read failed with KeyError).
+    for src in (cfg.get("log", {}), cfg):
+        if isinstance(src, dict) and isinstance(src.get("val_accuracy"), list):
+            return src["val_accuracy"]
+    raise KeyError(f"no val_accuracy list; keys {list(cfg.keys())}, log keys {list(cfg.get('log', {}).keys())[:20]}")
+print("log keys", list(cfg0.get("log", {}).keys())[:20], flush=True)
 results = {}
 for ds, cfgs in raw.items():
     t0 = time.time()
     curves = []
     for cid in sorted(cfgs, key=lambda s: int(s)):
-        v = cfgs[cid]["val_accuracy"]
+        v = curve_of(cfgs[cid])
         if len(v) < 50:
             continue
         curves.append(v[:50])
