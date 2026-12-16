@@ -5,7 +5,8 @@
 # Prereg (before running): on most datasets miss_top10_L <= miss_top10_B, and miss_top10_L <= 0.03 on at least
 # half of them. Both are checked against the 3% large-loss bar from the lane.
 # usage: eval_stop35.py <weights.pt> <data_2k_lw.json> <out.json>   (run with -I)
-import sys, json, time
+import sys, json, time, os
+sys.path.insert(0, os.getcwd())  # lcpfn package lives in the repo root (python -I ignores PYTHONPATH)
 import numpy as np
 import torch
 import lcpfn
