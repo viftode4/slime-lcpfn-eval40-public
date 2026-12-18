@@ -24,8 +24,9 @@ for f in files:
         preds, last, truth = [], [], []
         for y in c[idx]:
             yt = torch.tensor(y, dtype=torch.float32).unsqueeze(1)
-            p = model.predict_mean(x_train=x_all[:k], y_train=yt[:k], x_test=x_all[k:k + 1])
-            preds.append(float(p.reshape(-1)[0]))
+            # predict epochs k+1..50 in one call; score the final epoch (50), not epoch k+1
+            p = model.predict_mean(x_train=x_all[:k], y_train=yt[:k], x_test=x_all[k:50])
+            preds.append(float(p.reshape(-1)[-1]))
             last.append(float(y[k - 1]))
             truth.append(float(y[49]))
         preds, last, truth = map(np.array, (preds, last, truth))
