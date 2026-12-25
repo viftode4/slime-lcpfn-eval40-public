@@ -32,7 +32,9 @@ jobs:
           echo "PYEXIT=$?"
       - uses: actions/upload-artifact@v4
         if: always()
-        with: {name: results, path: |
+        with:
+          name: results
+          if-no-files-found: warn
+          path: |
             ctx/save/evaluation/
             results-log.txt
-          if-no-files-found: warn}
