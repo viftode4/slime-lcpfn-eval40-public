@@ -2,6 +2,10 @@ name: lcpfn-norm-arm
 on:
   workflow_dispatch:
     inputs:
+      identity:
+        description: "1 = identity normalizer (scorer check)"
+        required: false
+        default: "0"
       seeds:
         description: "comma-separated seeds, e.g. 0 or 0,1,2,3"
         required: true
@@ -21,6 +25,7 @@ jobs:
       - name: run
         env:
           SEEDS: ${{ inputs.seeds }}
+          NORM_ID: ${{ inputs.identity }}
         run: |
           set -o pipefail
           mkdir -p weights results

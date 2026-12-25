@@ -34,8 +34,12 @@ for _m in model.model.modules():
     if type(_m).__name__ == "GELU" and not hasattr(_m, "approximate"):
         _m.approximate = "none"
 H = 20
-norm, denorm = utils.pfn_normalize(lb=torch.tensor(0.2), ub=torch.tensor(1.4),
-                                   soft_lb=0.2, soft_ub=1.0, minimize=False)
+import os
+if os.environ.get("NORM_ID") == "1":  # scorer check: identity normalizer must reproduce stat_arms mean arm
+    norm = denorm = (lambda t: t)
+else:
+    norm, denorm = utils.pfn_normalize(lb=torch.tensor(0.2), ub=torch.tensor(1.4),
+                                       soft_lb=0.2, soft_ub=1.0, minimize=False)
 x_all = torch.arange(1, 51, dtype=torch.float32).unsqueeze(1)
 res = {}
 for seed in [int(s) for s in seeds_s.split(",")]:
