@@ -1,4 +1,4 @@
-name: lcpfn-norm-arm
+name: lcpfn-epoch-arm
 on:
   workflow_dispatch:
     inputs:
@@ -6,6 +6,10 @@ on:
         description: "1 = identity normalizer (scorer check)"
         required: false
         default: "0"
+      ckpt:
+        description: "released checkpoint name (without .gz)"
+        required: false
+        default: "pfn_EPOCH100_EMSIZE512_NLAYERS12_NBUCKETS1000.pt"
       seeds:
         description: "comma-separated seeds, e.g. 0 or 0,1,2,3"
         required: true
@@ -25,18 +29,19 @@ jobs:
       - name: run
         env:
           SEEDS: ${{ inputs.seeds }}
-          NORM_ID: ${{ inputs.identity }}
+          NORM_ID: "1"
+          CKPT: ${{ inputs.ckpt }}
         run: |
           set -o pipefail
           mkdir -p weights results
-          python - <<'PY'
-          import gzip, shutil, urllib.request
-          n = "pfn_EPOCH1000_EMSIZE512_NLAYERS12_NBUCKETS1000.pt"
+          python - "${{ inputs.ckpt }}" <<'PY'
+          import gzip, shutil, sys, urllib.request
+          n = sys.argv[1]
           urllib.request.urlretrieve("https://ml.informatik.uni-freiburg.de/research-artifacts/lcpfn/" + n + ".gz", "weights/" + n + ".gz")
           with gzip.open("weights/" + n + ".gz", "rb") as fi, open("weights/" + n, "wb") as fo:
               shutil.copyfileobj(fi, fo)
           PY
-          python -I scripts/norm_arm.py npz/adult.npz weights/pfn_EPOCH1000_EMSIZE512_NLAYERS12_NBUCKETS1000.pt . "$SEEDS" results/norm.json 2>&1 | tee results/log.txt
+          python -I scripts/norm_arm.py npz/adult.npz weights/${{ inputs.ckpt }} . "$SEEDS" results/epoch.json 2>&1 | tee results/log.txt
           echo "PYEXIT=$?"
       - uses: actions/upload-artifact@v4
         if: always()
